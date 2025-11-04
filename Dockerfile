@@ -2,7 +2,7 @@
 FROM mcr.microsoft.com/playwright:v1.43.0-jammy
 
 # Install ImageMagick
-RUN apt-get update && apt-get install -y imagemagick
+RUN apt-get update && apt-get install -y --no-install-recommends imagemagick
 
 # Clean up
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
