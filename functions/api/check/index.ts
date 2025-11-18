@@ -1,12 +1,12 @@
-const BLOCKED_HOSTS = [
+const BLOCKED_HOSTS = new Set([
   'carbon-app-csq.pages.dev',
   'carbon-app-sei.pages.dev',
   'carbon-app-celo.pages.dev',
   'carbon-app-coti.pages.dev',
   'carbon-app-blast.pages.dev',
-];
+]);
 
-const NO_NO_COUNTRIES = [
+const NO_NO_COUNTRIES = new Set([
   'BY', // Belarus
   'BI', // Burundi
   'CF', // Central African Republic
@@ -31,16 +31,18 @@ const NO_NO_COUNTRIES = [
   'VE', // Venezuela, Bolivarian Republic of
   'YE', // Yemen
   'ZW', // Zimbabwe
-];
+]);
 
-const LIMITED_COUNTRIES = [
+const LIMITED_COUNTRIES = new Set([
   'US', // USA
   'PR', // Puerto Rico
   'AS', // American Samoa
   'GU', // Guam
   'MP', // Northern Mariana Islands
   'VI', // US Virgin Islands
-];
+]);
+
+const BLOCKED_COUNTRIES = new Set([...NO_NO_COUNTRIES, ...LIMITED_COUNTRIES]);
 
 const getCheckResponse = (value: boolean) => {
   return new Response(JSON.stringify(value), {
@@ -53,17 +55,13 @@ const getCheckResponse = (value: boolean) => {
 
 export const onRequestGet: PagesFunction = async ({ request }) => {
   const { hostname } = new URL(request.url);
-  const isBlockedHost = BLOCKED_HOSTS.includes(hostname);
-
-  if (isBlockedHost) {
+  const normalizedHost = hostname.toLowerCase();
+  if (BLOCKED_HOSTS.has(normalizedHost)) {
     return getCheckResponse(true);
   }
 
-  const clientCountry = request.headers.get('CF-IPCountry') || '';
-  const isBlockedCountry =
-    NO_NO_COUNTRIES.concat(LIMITED_COUNTRIES).includes(clientCountry);
-
-  if (isBlockedCountry) {
+  const clientCountry = (request.headers.get('CF-IPCountry') || '').trim().toUpperCase();
+  if (clientCountry && BLOCKED_COUNTRIES.has(clientCountry)) {
     return getCheckResponse(true);
   }
 
